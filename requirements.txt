@@ -1,0 +1,7 @@
+
+pandas
+ccxt
+matplotlib
+mplfinance
+python-dotenv
+ipykernel
