@@ -58,4 +58,4 @@ if __name__ == "__main__":
     loader = DataLoader()
     df = loader.load_data()
     viz = Visualizer(df)
-    viz.plot_analysis(n_days=2890)
+    viz.plot_analysis(n_days=200)

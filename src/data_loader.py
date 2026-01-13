@@ -17,7 +17,7 @@ class DataLoader:
 
     def _parse_fundamental(self, report_list):
         if not report_list or not isinstance(report_list, list):
-            return 0.0 # [중요] 에러 방지를 위해 숫자 하나만 반환
+            return 0.0 # 숫자 하나만 반환
         text = report_list[0]
         return self.analyzer.polarity_scores(text)['compound']
 
@@ -46,11 +46,17 @@ class DataLoader:
                     'close': data['price']['close'],
                     'volume': data['volume'],
                 }
+                
+                # [수정됨] ema200 추가!
                 ind = data.get('indicators', {})
                 row.update({
-                    'ema20': ind.get('ema20'), 'ema60': ind.get('ema60'),
-                    'rsi14': ind.get('rsi14'), 'macd_hist': ind.get('macd_hist')
+                    'ema20': ind.get('ema20'), 
+                    'ema60': ind.get('ema60'),
+                    'ema200': ind.get('ema200'), # 여기가 빠져있었습니다!
+                    'rsi14': ind.get('rsi14'), 
+                    'macd_hist': ind.get('macd_hist')
                 })
+                
                 reports = data.get('research_reports', {})
                 row['fundamental_score'] = self._parse_fundamental(reports.get('fundamental', []))
                 row['sentiment_index'] = self._parse_sentiment(reports.get('sentiment', []))
@@ -60,10 +66,10 @@ class DataLoader:
         df.set_index('timestamp', inplace=True)
         df.sort_index(inplace=True)
         df = df.ffill().bfill()
-        print("✅ 데이터 로딩 및 분석 완료!")
+        print("✅ 데이터 로딩 및 분석 완료! (EMA200 포함)")
         return df
 
 if __name__ == "__main__":
     loader = DataLoader()
     df = loader.load_data()
-    print(df.head())
+    print(df[['close', 'ema200']].tail()) # 잘 들어갔는지 확인
